@@ -159,6 +159,10 @@ legend {
   white-space: nowrap;
 }
 
+.program-song-source {
+  font-size: 0.8em;
+}
+
 /* La canción intermedia comparte la columna horaria de las asignaciones. */
 @media (min-width: 768px) {
   .program-line--intermediate-song .program-time-start {

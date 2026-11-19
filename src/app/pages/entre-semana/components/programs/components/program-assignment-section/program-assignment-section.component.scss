@@ -153,7 +153,7 @@ legend {
   }
 
   .program__title-asingment {
-    flex: 1 1 0;
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -205,6 +205,36 @@ legend {
   .program-assignment-row--treasures-assignment-3 > .col-md-5 {
     flex: 0 0 50%;
     max-width: 50%;
+  }
+
+  /* En Principal, las dos columnas de participantes comienzan junto al título. */
+  :host:not(.room-view) .program-assignment-row--teachers > .col-md-5 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+
+  :host:not(.room-view) .program-assignment-row--teachers > .col-md-3 {
+    flex: 0 0 25% !important;
+    max-width: 25% !important;
+  }
+
+  :host:not(.room-view) .program-assignment-row--teachers > .col-md-3.pe-0 {
+    flex-basis: 26% !important;
+    max-width: 26% !important;
+  }
+
+  :host:not(.room-view) .program-assignment-row--teachers > .col-md-3:last-child {
+    flex-basis: 24% !important;
+    max-width: 24% !important;
+  }
+
+  :host:not(.room-view) .program-assignment-row--teachers .text-publisher {
+    display: inline;
+    overflow-wrap: normal;
+  }
+
+  :host:not(.room-view) .program-assignment-row--teachers .text-publisher + .text-publisher {
+    margin-top: 0;
   }
 }
 

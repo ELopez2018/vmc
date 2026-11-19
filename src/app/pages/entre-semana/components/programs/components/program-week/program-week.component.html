@@ -125,7 +125,8 @@
           Canción {{ semana.meeting.initialSong?.songNumber ?? semana.meeting.openingSong }}
         </span>
         <span class="ms-md-2 fw-bold hover" (click)="onProgramChange(programChangeType.OPENING_SONG)">
-          {{ semana.meeting.initialSong?.title }} {{ semana.meeting.initialSong?.source }}
+          {{ semana.meeting.initialSong?.title }}
+          <span class="program-song-source">{{ semana.meeting.initialSong?.source }}</span>
         </span>
       </div>
       <div class="col-md-2 text-md-end text-title-custom">Oración:</div>
@@ -198,7 +199,8 @@
             Canción {{ semana.meeting.middleSong?.songNumber ?? semana.meeting.intermediateSong }}
           </span>
           <span class="ms-md-2 fw-bold hover" (click)="onProgramChange(programChangeType.OPENING_SONG)">
-            {{ semana.meeting.middleSong?.title }} {{ semana.meeting.middleSong?.source }}
+            {{ semana.meeting.middleSong?.title }}
+            <span class="program-song-source">{{ semana.meeting.middleSong?.source }}</span>
           </span>
         </div>
       </div>
@@ -235,7 +237,8 @@
           Canción {{ semana.meeting.lastSong?.songNumber ?? semana.meeting.finalSong }}
         </span>
         <span class="ms-md-2 fw-bold hover" (click)="onProgramChange(programChangeType.OPENING_SONG)">
-          {{ semana.meeting.lastSong?.title }} {{ semana.meeting.lastSong?.source }}
+          {{ semana.meeting.lastSong?.title }}
+          <span class="program-song-source">{{ semana.meeting.lastSong?.source }}</span>
         </span>
       </div>
       <div class="col-md-2 text-md-end text-title-custom">Oracion:</div>

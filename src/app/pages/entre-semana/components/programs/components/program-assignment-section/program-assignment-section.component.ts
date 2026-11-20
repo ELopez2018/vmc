@@ -1,8 +1,8 @@
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject } from "@angular/core";
-import { NgbTooltipModule } from "@ng-bootstrap/ng-bootstrap";
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, inject } from "@angular/core";
+import { NgbModal, NgbTooltipModule } from "@ng-bootstrap/ng-bootstrap";
 import { ProgramPdf, WeeklyProgramPdF } from "src/app/core/interfaces/print-pdf.interface";
-import { Publisher } from "src/app/core/interfaces/reuniones.interface";
+import { Assignment, Publisher } from "src/app/core/interfaces/reuniones.interface";
 import { ProgramValidationsService } from "src/app/core/services/program/program-validations.service";
 import { SharedModule } from "src/app/shared/shared.module";
 import { Utils } from "src/app/shared/Utils";
@@ -50,9 +50,17 @@ export class ProgramAssignmentSectionComponent implements OnInit, OnDestroy {
 
   public activeStopwatchId: number | null = null;
   public activeStopwatchTitle = "";
+  public activeSourceAssignment: Assignment | null = null;
+  @ViewChild("sourceModal") private sourceModal?: TemplateRef<unknown>;
   private clickTimers = new Map<number, ReturnType<typeof setTimeout>>();
 
-  constructor(public stopwatchService: StopwatchService) {}
+  constructor(public stopwatchService: StopwatchService, private modal: NgbModal) {}
+
+  public openSource(assignment: Assignment): void {
+    if (!this.sourceModal) return;
+    this.activeSourceAssignment = assignment;
+    this.modal.open(this.sourceModal, { centered: true, size: "lg", ariaLabelledBy: "assignment-source-title" });
+  }
 
   public ngOnInit(): void {
     if (this.collapseSourcesByDefault) {

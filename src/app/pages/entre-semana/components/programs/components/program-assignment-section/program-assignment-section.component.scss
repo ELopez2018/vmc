@@ -362,6 +362,27 @@ legend {
   }
 }
 
+.assignment-source-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #2563a6;
+  cursor: pointer;
+  vertical-align: middle;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
 .inline-timer-remove {
   display: inline-flex;
   align-items: center;
@@ -458,9 +479,9 @@ legend {
 }
 
 :host(.room-view) .program__title-asingment {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
-  margin-right: 14px;
+  margin-right: 4px;
   overflow: visible;
   text-overflow: clip;
 }

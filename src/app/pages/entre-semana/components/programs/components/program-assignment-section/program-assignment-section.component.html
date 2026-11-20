@@ -2,6 +2,20 @@
   [assignmentTitle]="activeStopwatchTitle" (closed)="closeStopwatch()">
 </vmc-stopwatch-modal>
 
+<ng-template #sourceModal let-modal>
+  <div class="modal-header">
+    <h2 class="modal-title fs-5" id="assignment-source-title">Fuente: {{ activeSourceAssignment?.title }}</h2>
+    <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    @if (activeSourceAssignment?.sourceHtml || activeSourceAssignment?.sourceText) {
+    <vmc-assignment-source [assignment]="activeSourceAssignment"></vmc-assignment-source>
+    } @else {
+    <p>No hay una fuente de información disponible para esta asignación.</p>
+    }
+  </div>
+</ng-template>
+
 @if (renderFieldset) {
 <fieldset class="mb-0">
   <legend [class]="legendClass + ' program-section-legend my-md-2'">
@@ -55,6 +69,12 @@
             (click)="onWeeklyProgramChange(item, weeklyProgramChangeType.TITLE)">
             {{ item.assignment.title + " (" + item.assignment.time + " " + item.assignment.timeType + ")" }}
           </span>
+          @if (readOnly) {
+          <button class="assignment-source-button" type="button" [attr.aria-label]="'Ver fuente de ' + item.assignment.title"
+            ngbTooltip="Ver fuente de información" (click)="openSource(item.assignment); $event.stopPropagation()">
+            <mat-icon>info_outline</mat-icon>
+          </button>
+          }
           <button class="assignment-stopwatch-btn" type="button" ngbTooltip="Cronómetro" placement="top"
             (click)="openStopwatch(item); $event.stopPropagation()">
             <i class="pi pi-stopwatch"></i>
@@ -70,7 +90,7 @@
               &times;
             </button>
           </span>
-          <vmc-assignment-source class="program-assignment-detail" [assignment]="item.assignment"
+          <vmc-assignment-source *ngIf="!readOnly" class="program-assignment-detail" [assignment]="item.assignment"
             [compact]="true"></vmc-assignment-source>
         </div>
       </div>
@@ -104,6 +124,12 @@
             (click)="onWeeklyProgramChange(item, weeklyProgramChangeType.TITLE)">
             {{ item.assignment.title + " (" + item.assignment.time + " " + item.assignment.timeType + ")" }}
           </span>
+          @if (readOnly) {
+          <button class="assignment-source-button" type="button" [attr.aria-label]="'Ver fuente de ' + item.assignment.title"
+            ngbTooltip="Ver fuente de información" (click)="openSource(item.assignment); $event.stopPropagation()">
+            <mat-icon>info_outline</mat-icon>
+          </button>
+          }
           <button class="assignment-stopwatch-btn" type="button" ngbTooltip="Cronómetro" placement="top"
             (click)="openStopwatch(item); $event.stopPropagation()">
             <i class="pi pi-stopwatch"></i>
@@ -119,7 +145,7 @@
               &times;
             </button>
           </span>
-          <vmc-assignment-source class="program-assignment-detail" [assignment]="item.assignment"
+          <vmc-assignment-source *ngIf="!readOnly" class="program-assignment-detail" [assignment]="item.assignment"
             [compact]="true"></vmc-assignment-source>
         </div>
       </div>
@@ -183,6 +209,12 @@
             (click)="onWeeklyProgramChange(item, weeklyProgramChangeType.TITLE)">
             {{ item.assignment.title + " (" + item.assignment.time + " " + item.assignment.timeType + ")" }}
           </span>
+          @if (readOnly) {
+          <button class="assignment-source-button" type="button" [attr.aria-label]="'Ver fuente de ' + item.assignment.title"
+            ngbTooltip="Ver fuente de información" (click)="openSource(item.assignment); $event.stopPropagation()">
+            <mat-icon>info_outline</mat-icon>
+          </button>
+          }
           <span class="assignment-stopwatch-controls">
             <button class="assignment-stopwatch-btn" type="button" ngbTooltip="Cronómetro" placement="top"
               (click)="openStopwatch(item); $event.stopPropagation()">
@@ -200,7 +232,7 @@
               </button>
             </span>
           </span>
-          <vmc-assignment-source class="program-assignment-detail" [assignment]="item.assignment"
+          <vmc-assignment-source *ngIf="!readOnly" class="program-assignment-detail" [assignment]="item.assignment"
             [compact]="true"></vmc-assignment-source>
         </div>
       </div>
@@ -276,6 +308,12 @@
             (click)="onWeeklyProgramChange(item, weeklyProgramChangeType.TITLE)">
             {{ item.assignment.title + " (" + item.assignment.time + " " + item.assignment.timeType + ")" }}
           </span>
+          @if (readOnly) {
+          <button class="assignment-source-button" type="button" [attr.aria-label]="'Ver fuente de ' + item.assignment.title"
+            ngbTooltip="Ver fuente de información" (click)="openSource(item.assignment); $event.stopPropagation()">
+            <mat-icon>info_outline</mat-icon>
+          </button>
+          }
           <button class="assignment-stopwatch-btn" type="button" ngbTooltip="Cronómetro" placement="top"
             (click)="openStopwatch(item); $event.stopPropagation()">
             <i class="pi pi-stopwatch"></i>
@@ -291,7 +329,7 @@
               &times;
             </button>
           </span>
-          <vmc-assignment-source class="program-assignment-detail" [assignment]="item.assignment"
+          <vmc-assignment-source *ngIf="!readOnly" class="program-assignment-detail" [assignment]="item.assignment"
             [compact]="true"></vmc-assignment-source>
         </div>
       </div>
@@ -337,6 +375,12 @@
             <span>Falta el título del discurso</span>
           </button>
           }
+          @if (readOnly) {
+          <button class="assignment-source-button" type="button" [attr.aria-label]="'Ver fuente de ' + item.assignment.title"
+            ngbTooltip="Ver fuente de información" (click)="openSource(item.assignment); $event.stopPropagation()">
+            <mat-icon>info_outline</mat-icon>
+          </button>
+          }
           <button class="assignment-stopwatch-btn" type="button" ngbTooltip="Cronómetro" placement="top"
             (click)="openStopwatch(item); $event.stopPropagation()">
             <i class="pi pi-stopwatch"></i>
@@ -353,7 +397,7 @@
             </button>
           </span>
           @if (!isSpecialEventWeek) {
-          <vmc-assignment-source class="program-assignment-detail" [assignment]="item.assignment"
+          <vmc-assignment-source *ngIf="!readOnly" class="program-assignment-detail" [assignment]="item.assignment"
             [compact]="true"></vmc-assignment-source>
           }
         </div>

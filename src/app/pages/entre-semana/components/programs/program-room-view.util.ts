@@ -17,7 +17,7 @@ export function programViewForRoom(programs: Program[], room: MeetingRoom): Prog
       .filter((item) => belongsToRoomView(item, room))
       .map((item): WeeklyProgramPdF => ({
         ...item,
-        assignment: { ...item.assignment, sourceText: null, sourceHtml: null, sourceLinks: null, sourceUrl: null },
+        assignment: { ...item.assignment },
         responsible: item.responsible ?? null,
         assistant: item.assistant ?? null,
         responsibleB: null,

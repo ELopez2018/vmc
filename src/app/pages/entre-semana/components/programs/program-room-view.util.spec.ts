@@ -21,7 +21,7 @@ describe("programViewForRoom", () => {
     expect(principal.weeklyPrograms.map(item => item.id)).toEqual([1, 2]);
     expect(auxiliar.weeklyPrograms.map(item => item.id)).toEqual([3]);
     expect(auxiliar.weeklyPrograms[0].responsible?.fullName).toBe("Auxiliar");
-    expect(auxiliar.weeklyPrograms[0].assignment.sourceText).toBeNull();
+    expect(auxiliar.weeklyPrograms[0].assignment.sourceText).toBe("Fuente original");
     expect(auxiliar.meeting.initialSong?.source).toBe("");
     expect(program.weeklyPrograms[2].assignment.sourceText).toBe("Fuente original");
     expect(program.meeting.initialSong?.source).toBe("Fuente de canción");

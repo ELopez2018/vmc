@@ -8,6 +8,28 @@
   </div>
   }
 
+  @if (canSetPassword) {
+  <mat-card class="section-card">
+    <div class="section-title"><mat-icon>lock</mat-icon><span>Asignar o actualizar contraseña</span></div>
+    <form [formGroup]="passwordForm" (ngSubmit)="savePassword()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Nueva contraseña</mat-label>
+          <input matInput type="password" formControlName="password" autocomplete="new-password">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Confirmar contraseña</mat-label>
+          <input matInput type="password" formControlName="confirmation" autocomplete="new-password">
+        </mat-form-field>
+      </div>
+      @if (passwordError) { <p class="state-row--error" role="alert">{{ passwordError }}</p> }
+      <button mat-stroked-button color="primary" type="submit" [disabled]="isSavingPassword">
+        {{ isSavingPassword ? 'Guardando contraseña' : 'Guardar contraseña' }}
+      </button>
+    </form>
+  </mat-card>
+  }
+
   <mat-card class="section-card">
     <div class="section-title">
       <mat-icon>groups</mat-icon>

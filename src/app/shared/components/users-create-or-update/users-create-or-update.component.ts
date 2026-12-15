@@ -40,6 +40,9 @@ export class UsersCreateOrUpdateComponent implements OnInit {
   public assignmentTypes: AssignmentType[] = [];
   public isAdmin = false;
   public isSaving = false;
+  public isSavingPassword = false;
+  public passwordForm = this.fb.nonNullable.group({ password: "", confirmation: "" });
+  public passwordError = "";
   public isLoadingAssignmentTypes = false;
   public assignmentTypesLoadFailed = false;
   public isLoadingPermissions = false;
@@ -235,6 +238,43 @@ export class UsersCreateOrUpdateComponent implements OnInit {
 
   closeDialog(): void {
     this.dialogRef?.close();
+  }
+
+  get canSetPassword(): boolean {
+    return this.isAdmin && !!this.currentPublisher?.id;
+  }
+
+  savePassword(): void {
+    if (!this.canSetPassword || this.isSavingPassword) return;
+    const { password, confirmation } = this.passwordForm.getRawValue();
+    if (!password.trim()) this.passwordError = "La contraseña es obligatoria.";
+    else if (password.length > 72 || new TextEncoder().encode(password).length > 72) this.passwordError = "La contraseña no puede superar 72 caracteres ni 72 bytes UTF-8.";
+    else if (password !== confirmation) this.passwordError = "Las contraseñas no coinciden.";
+    else this.passwordError = "";
+    if (this.passwordError) return;
+
+    this.isSavingPassword = true;
+    this.usersService.setUserPassword(this.currentPublisher!.id, password)
+      .pipe(finalize(() => {
+        this.isSavingPassword = false;
+        this.passwordForm.reset();
+      }))
+      .subscribe({
+        next: (response) => {
+          if (response.status === 204) this.notify.success("La contraseña se guardó correctamente.", "Listo");
+          else this.notify.error("No se pudo confirmar que la contraseña se guardó.", "Error");
+        },
+        error: (error) => {
+          const messages: Record<number, string> = {
+            400: "La contraseña o los datos enviados no son válidos.",
+            401: "La sesión no es válida. Inicia sesión de nuevo.",
+            403: "No tienes permiso para cambiar la contraseña.",
+            404: "No se encontró el usuario. Actualiza la lista de publicadores.",
+          };
+          if (error.status === 404) this.dataService.getPublishersFromDB();
+          this.notify.error(messages[error.status] ?? "No fue posible guardar la contraseña. Inténtalo más tarde.", "Error");
+        },
+      });
   }
 
   isPermissionEnabled(assignmentType: AssignmentType): boolean {

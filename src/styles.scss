@@ -263,6 +263,23 @@ body {
   }
 }
 
+.vmc-modal-window--assistant {
+  .modal-content {
+    display: flex;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .modal-content > app-modal {
+    display: flex;
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+  }
+}
+
 .vmc-modal-window--print {
   .modal-dialog {
     height: calc(100dvh - 1.5rem);

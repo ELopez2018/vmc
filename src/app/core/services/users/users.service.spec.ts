@@ -75,6 +75,30 @@ describe("UsersService: contexto de candidatos", () => {
     expect(loader.setLoaderSearchPublisher).toHaveBeenCalledWith(false);
   });
 
+  it("consulta la rotación de ayudantes sin calcularla en el cliente", () => {
+    service.getAssistantAssignmentCandidates({
+      congregationId: 2,
+      responsibleUserId: 80,
+      assignmentId: 301,
+      room: "B",
+      excludeUserIds: [81],
+    }).subscribe();
+    const request = http.expectOne(req => req.url.endsWith("/assignment-balancing/assistants"));
+    expect(request.request.method).toBe("POST");
+    expect(request.request.body).toEqual({
+      congregationId: 2,
+      responsibleUserId: 80,
+      assignmentId: 301,
+      room: "B",
+      excludeUserIds: [81],
+    });
+    request.flush({
+      congregationId: 2, responsible: { id: 80 }, assignment: { id: 301 }, assistantAssignmentType: { id: 9 },
+      targetWeek: "2026-12-28", room: "B", effectivePeriod: { startDate: null, endDate: "2026-12-28", fullHistory: false },
+      recentWeeks: 12, cycleMinimumAssignmentsTogether: 0, notAssignedInCurrentCycle: [], previouslyAssignedInCurrentCycle: [],
+    });
+  });
+
   const sorts: AssignmentCandidatesSort[] = [
     "lastAssignmentAsc", "lastAssignmentDesc", "lastGlobalAssignmentAsc", "lastGlobalAssignmentDesc",
   ];

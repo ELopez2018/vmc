@@ -21,6 +21,7 @@ import { AssignmentSheetPrinterComponent } from "./assignment-sheet-printer/assi
 import { CalendarModule } from 'primeng/calendar';
 import { ProgramFiltersComponent } from "./components/program-filters/program-filters.component";
 import { AssignmentSourceComponent } from "./components/assignment-source/assignment-source.component";
+import { AssistantAssignmentModalComponent } from "../pages/entre-semana/components/assistant-assignment-modal/assistant-assignment-modal.component";
 
 const MODULES = [
   MaterialModule,
@@ -35,7 +36,8 @@ const MODULES = [
   AddAssignmentComponent,
   CalendarModule,
   ProgramFiltersComponent,
-  AssignmentSourceComponent
+  AssignmentSourceComponent,
+  AssistantAssignmentModalComponent,
 ];
 const COMPONENTS = [
   PrinterComponent,

@@ -1,12 +1,13 @@
 import { Injectable } from "@angular/core";
-import { HttpClient, HttpParams } from "@angular/common/http";
+import { HttpClient, HttpContext, HttpParams, HttpResponse } from "@angular/common/http";
+import { HANDLE_PASSWORD_ERRORS } from "../../interceptor/interceptor.service";
 import { Apis, Servers } from "../../constants/servers";
 import { finalize, Observable, tap } from "rxjs";
 import { Designation, Publisher, Room, UserSaveRequest } from "../../interfaces/reuniones.interface";
 import { AssignmentCandidatesRequest, AssignmentCandidatesResponse, PublisherHistoryItem } from "../../interfaces/publishers.interface";
 import { LoaderService } from "../loader/loader.service";
 import { normalizeAssignmentTypeValue } from "../../enums/assignments.enums";
-import { BalancedAssignmentPairRequest, BalancedAssignmentPairResponse } from "../../interfaces/assignment-balancing.interface";
+import { AssistantAssignmentRequest, AssistantAssignmentResponse, BalancedAssignmentPairRequest, BalancedAssignmentPairResponse } from "../../interfaces/assignment-balancing.interface";
 
 @Injectable({
   providedIn: "root",
@@ -28,6 +29,10 @@ export class UsersService {
     return this.httpClient.post<BalancedAssignmentPairResponse>(`${this.server}/assignment-balancing/pairs`, request);
   }
 
+  getAssistantAssignmentCandidates(request: AssistantAssignmentRequest): Observable<AssistantAssignmentResponse> {
+    return this.httpClient.post<AssistantAssignmentResponse>(`${this.server}/assignment-balancing/assistants`, request);
+  }
+
   getUsersByCongregation(congregationId: number): Observable<any> {
     this.loaderService.setLoaderSearchPublisher(true);
     const url = `${this.server}${this.api.USERS}/by-congregation/${congregationId}`;
@@ -41,6 +46,13 @@ export class UsersService {
   save(publisher: UserSaveRequest): Observable<Publisher> {
     const url = `${this.server}${this.api.USERS}`;
     return this.httpClient.post<Publisher>(url, publisher);
+  }
+
+  setUserPassword(userId: number, password: string): Observable<HttpResponse<void>> {
+    return this.httpClient.put<void>(`${this.server}${this.api.USERS}/${userId}/password`, { password }, {
+      observe: "response",
+      context: new HttpContext().set(HANDLE_PASSWORD_ERRORS, true),
+    });
   }
 
   delete(publisher: Pick<Publisher, "id">): Observable<Publisher> {

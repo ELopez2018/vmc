@@ -1,10 +1,12 @@
-import { HttpErrorResponse, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from "@angular/common/http";
+import { HttpContextToken, HttpErrorResponse, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable, throwError } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { Servers, Apis } from "../constants/servers";
 import { DataService } from "../services/data/data.service";
 import { SessionExpirationService } from "../services/session/session-expiration.service";
+
+export const HANDLE_PASSWORD_ERRORS = new HttpContextToken<boolean>(() => false);
 
 @Injectable({
   providedIn: "root",
@@ -54,7 +56,13 @@ export class InterceptorService implements HttpInterceptor {
       headers,
     });
 
-    return next.handle(REQ_CLONE).pipe(catchError((error) => this.manejarError(error, isLoginRequest)));
+    return next.handle(REQ_CLONE).pipe(catchError((error) => {
+      if (req.context.get(HANDLE_PASSWORD_ERRORS)) {
+        if (error.status === 401) this.sessionExpirationService.notifyExpiredSession();
+        return throwError(() => error);
+      }
+      return this.manejarError(error, isLoginRequest);
+    }));
   }
 
   private manejarError(error: HttpErrorResponse, isLoginRequest: boolean) {

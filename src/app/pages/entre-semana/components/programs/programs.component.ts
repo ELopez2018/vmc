@@ -22,6 +22,7 @@ import { includesMeetingPartTitle, isCongregationBibleStudyAssignment, isSpeechA
 import { assignmentAssistantRestriction, isExplainingBeliefsSpeechAssignment, teachingAssignmentType } from "src/app/core/utils/assignment-eligibility.util";
 import { forkJoin, map, Observable, of, switchMap, tap, throwError } from "rxjs";
 import { WeeklyProgramUpdateRequest } from "src/app/core/interfaces/weekly-programs.interface";
+import { AssistantAssignmentRequest } from "src/app/core/interfaces/assignment-balancing.interface";
 
 type WeeklyPublisherField = "responsible" | "assistant";
 type PdfPublisherField = WeeklyPublisherField | "responsibleB" | "assistantB";
@@ -692,10 +693,18 @@ export class ProgramsComponent implements OnInit, OnChanges {
             console.error("No se encontró el programa semanal para la sala", target.room);
             return;
           }
+          if (target.field === "assistant" && this.isTeachersSection(item.assignment.sectionMeeting) && !weeklyProgram.responsible) {
+            void Swal.fire("Seleccione primero al responsable.");
+            return;
+          }
 
           // Las respuestas resumidas pueden omitir assignment.meeting.
           // La semana del programa conserva la fecha necesaria para consultar candidatos.
           const week = this.findProgramForItem(item)?.meeting?.week ?? weeklyProgram.assignment?.meeting?.week ?? null;
+          if (this.shouldUseAssistantAssignmentModal(item, target, weeklyProgram)) {
+            this.openAssistantAssignmentModal(item, target, weeklyProgram, week);
+            return;
+          }
           this.modalService
             .assignPublisherWeeklyProgram(
               weeklyProgram,
@@ -777,6 +786,62 @@ export class ProgramsComponent implements OnInit, OnChanges {
         ModalTypeEnums.INFO,
       )
       .catch((): void => undefined);
+  }
+
+  private shouldUseAssistantAssignmentModal(
+    item: WeeklyProgramPdF,
+    target: WeeklyPublisherTarget,
+    weeklyProgram: WeeklyProgram,
+  ): boolean {
+    return target.field === "assistant" &&
+      this.isTeachersSection(item.assignment.sectionMeeting) &&
+      !assignmentAssistantRestriction(item.assignment) &&
+      weeklyProgram.responsible?.id != null;
+  }
+
+  private openAssistantAssignmentModal(
+    item: WeeklyProgramPdF,
+    target: WeeklyPublisherTarget,
+    weeklyProgram: WeeklyProgram,
+    week: string | number | null,
+  ): void {
+    const targetDate = week == null ? "" : toWeekDate(week);
+    if (!targetDate && weeklyProgram.assignment.id == null) {
+      void Swal.fire("No se pudo abrir el selector", "No se pudo identificar la fecha de esta asignación.", "error");
+      return;
+    }
+
+    const request: AssistantAssignmentRequest = {
+      congregationId: weeklyProgram.congregation.id,
+      responsibleUserId: weeklyProgram.responsible!.id,
+      ...(weeklyProgram.assignment.id != null ? { assignmentId: weeklyProgram.assignment.id } : {}),
+      ...(targetDate ? { targetDate } : {}),
+      room: target.room,
+      excludeUserIds: this.unpersistedAssignedUserIds(weeklyProgram, weeklyProgram.responsible!.id),
+    };
+    this.modalService.assignAssistantWeeklyProgram(request)
+      .then((publisher: Publisher) => this.handlePublisherSelection(item, target, weeklyProgram, publisher))
+      .catch((): void => undefined);
+  }
+
+  private unpersistedAssignedUserIds(origin: WeeklyProgram, responsibleId: number): number[] {
+    const program = this.findProgramForItem(origin);
+    if (!program) return [];
+
+    const ids = program.weeklyPrograms
+      .filter((row) => row !== origin && row.id == null)
+      .flatMap((row) => [row.responsible?.id, row.assistant?.id])
+      .filter((id): id is number => id != null && id !== responsibleId);
+    return [...new Set(ids)];
+  }
+
+  private isTeachersSection(value?: string | null): boolean {
+    return (value ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toUpperCase() === "SEAMOS MEJORES MAESTROS";
   }
 
   private resolveAssignmentType(item: WeeklyProgram, type: string): string {
@@ -1011,4 +1076,10 @@ export class ProgramsComponent implements OnInit, OnChanges {
     this.filtersModalRef?.close();
     this.filtersModalRef = undefined;
   }
+}
+
+function toWeekDate(value: string | number): string {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : "";
 }

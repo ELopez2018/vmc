@@ -31,6 +31,7 @@ export enum ModalTitleEnums {
 
 export enum ModalTypeEnums {
   ASSIGN_PUB = "assignPublisher",
+  ASSIGN_ASSISTANT = "assignAssistant",
   PRINTER = "printer",
   PRINTER_ASSIG = "printerAsig",
   RESPONSIBLE = "responsible",

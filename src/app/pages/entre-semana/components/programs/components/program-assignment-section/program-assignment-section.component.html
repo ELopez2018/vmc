@@ -8,8 +8,8 @@
     <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
-    @if (activeSourceAssignment?.sourceHtml || activeSourceAssignment?.sourceText) {
-    <vmc-assignment-source [assignment]="activeSourceAssignment"></vmc-assignment-source>
+    @if (sourcePlainText) {
+    <p class="assignment-source-plain-text">{{ sourcePlainText }}</p>
     } @else {
     <p>No hay una fuente de información disponible para esta asignación.</p>
     }

@@ -5,6 +5,7 @@ import { ModalTitleEnums, ModalIconEnums, ModalResponseEnums, ModalTypeEnums } f
 import { Assignment, Program, Publisher, WeeklyProgram } from "../../interfaces/reuniones.interface";
 import { AssignmentType, normalizeAssignmentTypeValue } from "../../enums/assignments.enums";
 import { MEETING_PARTS } from "../../constants/program.constants";
+import { AssistantAssignmentRequest } from "../../interfaces/assignment-balancing.interface";
 
 @Injectable({
   providedIn: "root",
@@ -33,6 +34,10 @@ export class ModalService {
 
   private openWideModal(): NgbModalRef {
     return this.openModal("vmc-modal-window--wide");
+  }
+
+  private openAssistantModal(): NgbModalRef {
+    return this.openModal("vmc-modal-window--wide vmc-modal-window--assistant");
   }
 
   private openPrintModal(): NgbModalRef {
@@ -69,6 +74,13 @@ export class ModalService {
     this.modalRef.componentInstance.room = room;
     this.modalRef.componentInstance.brothersOnly = brothersOnly;
     this.modalRef.componentInstance.week = week ?? assignment?.assignment?.meeting?.week ?? null;
+    return this.modalRef.result;
+  }
+
+  public assignAssistantWeeklyProgram(data: AssistantAssignmentRequest) {
+    this.modalRef = this.openAssistantModal();
+    this.modalRef.componentInstance.modalType = ModalTypeEnums.ASSIGN_ASSISTANT;
+    this.modalRef.componentInstance.assistantAssignmentData = data;
     return this.modalRef.result;
   }
 

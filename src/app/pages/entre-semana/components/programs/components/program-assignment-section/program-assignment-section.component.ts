@@ -62,6 +62,18 @@ export class ProgramAssignmentSectionComponent implements OnInit, OnDestroy {
     this.modal.open(this.sourceModal, { centered: true, size: "lg", ariaLabelledBy: "assignment-source-title" });
   }
 
+  public get sourcePlainText(): string {
+    const source = this.activeSourceAssignment?.sourceHtml?.trim();
+    if (!source) return this.activeSourceAssignment?.sourceText?.trim() ?? "";
+    if (typeof DOMParser === "undefined") return this.activeSourceAssignment?.sourceText?.trim() ?? "";
+
+    const document = new DOMParser().parseFromString(source, "text/html");
+    document.body.querySelectorAll("br, p, div, li, h1, h2, h3, h4, h5, h6").forEach((element) => {
+      element.after(document.createTextNode(" "));
+    });
+    return (document.body.textContent ?? "").replace(/\s+/g, " ").trim();
+  }
+
   public ngOnInit(): void {
     if (this.collapseSourcesByDefault) {
       for (const item of this.sectionItems) {

@@ -20,6 +20,15 @@
       ></search-publisher>
     }
   }
+  @case (typeOfModals.ASSIGN_ASSISTANT) {
+    @if (assistantAssignmentData) {
+      <vmc-assistant-assignment-modal
+        [data]="assistantAssignmentData"
+        (onClose)="close()"
+        (onClicked)="onClicked($event)"
+      ></vmc-assistant-assignment-modal>
+    }
+  }
   @case (typeOfModals.SELECT_HOUR) {
     <select-hour [hour]="hour" (onSelected)="onClicked($event)"></select-hour>
   }

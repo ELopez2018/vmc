@@ -84,3 +84,38 @@ export interface AssignmentPairSelection {
   kind: "pair";
   pair: BalancedAssignmentPairCandidate;
 }
+
+/** Context required to recommend an assistant for a teaching assignment. */
+export interface AssistantAssignmentRequest {
+  congregationId: number;
+  responsibleUserId: number;
+  assignmentId?: number;
+  assistantAssignmentTypeId?: number;
+  targetDate?: string;
+  room?: string;
+  excludeUserIds?: number[];
+}
+
+export interface AssistantAssignmentCandidate {
+  candidate: BalancedAssignmentCandidate;
+  assignmentsTogether: number;
+  lastAssignmentTogetherDate: string | null;
+  daysSinceLastAssignmentTogether: number | null;
+  weeksSinceLastAssignmentTogether: number | null;
+  lastGlobalAssignmentDate: string | null;
+  daysSinceLastGlobalAssignment: number | null;
+}
+
+export interface AssistantAssignmentResponse {
+  congregationId: number;
+  responsible: BalancedAssignmentUser;
+  assignment: Partial<Assignment> | null;
+  assistantAssignmentType: AssignmentType;
+  targetWeek: string;
+  room: string | null;
+  effectivePeriod: { startDate: string | null; endDate: string; fullHistory: boolean };
+  recentWeeks: number;
+  cycleMinimumAssignmentsTogether: number;
+  notAssignedInCurrentCycle: AssistantAssignmentCandidate[];
+  previouslyAssignedInCurrentCycle: AssistantAssignmentCandidate[];
+}

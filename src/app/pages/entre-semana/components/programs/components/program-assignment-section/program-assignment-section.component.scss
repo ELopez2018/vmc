@@ -383,6 +383,11 @@ legend {
   }
 }
 
+.assignment-source-plain-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .inline-timer-remove {
   display: inline-flex;
   align-items: center;

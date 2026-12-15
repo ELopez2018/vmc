@@ -2,6 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ModalTypeEnums } from 'src/app/core/enums/modal.enums';
 import {  Program, Publisher, WeeklyProgram } from 'src/app/core/interfaces/reuniones.interface';
+import { AssistantAssignmentRequest } from 'src/app/core/interfaces/assignment-balancing.interface';
 
 @Component({
     selector: 'app-modal',
@@ -40,6 +41,7 @@ export class ModalContainerComponent implements OnInit {
   @Input() type: string = 'responsible' ;
   @Input() printOrientation: "normal" | "landscape" = "normal";
   @Input() room: string = 'A' ;
+  @Input() assistantAssignmentData?: AssistantAssignmentRequest;
 
   public typeOfModals = ModalTypeEnums
 

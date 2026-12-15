@@ -1,8 +1,8 @@
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpContext, HttpParams, HttpResponse } from "@angular/common/http";
-import { HANDLE_PASSWORD_ERRORS } from "../../interceptor/interceptor.service";
+import { HANDLE_PASSWORD_ERRORS } from "../../interceptor/password-errors.context";
 import { Apis, Servers } from "../../constants/servers";
-import { finalize, Observable, tap } from "rxjs";
+import { finalize, Observable } from "rxjs";
 import { Designation, Publisher, Room, UserSaveRequest } from "../../interfaces/reuniones.interface";
 import { AssignmentCandidatesRequest, AssignmentCandidatesResponse, PublisherHistoryItem } from "../../interfaces/publishers.interface";
 import { LoaderService } from "../loader/loader.service";
@@ -37,7 +37,7 @@ export class UsersService {
     this.loaderService.setLoaderSearchPublisher(true);
     const url = `${this.server}${this.api.USERS}/by-congregation/${congregationId}`;
     return this.httpClient.get(url).pipe(
-      tap((data) => {
+      finalize(() => {
         this.loaderService.setLoaderSearchPublisher(false);
       }),
     );

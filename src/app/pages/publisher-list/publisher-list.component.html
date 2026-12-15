@@ -8,7 +8,16 @@
       <h1>Publicadores</h1>
       <p>{{ publisherList.length }} registros disponibles</p>
     </div>
-
+    @if (isAdmin) {
+    <mat-form-field appearance="outline" class="congregation-select">
+      <mat-label>Congregación</mat-label>
+      <mat-select [value]="selectedCongregationId" (selectionChange)="selectCongregation($event.value)">
+        @for (congregation of congregations; track congregation.id) {
+        <mat-option [value]="congregation.id">{{ congregation.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    }
   </header>
 
   <section class="directory-panel">
@@ -33,6 +42,12 @@
     <div class="state-panel state-panel--loading" aria-live="polite">
       <mat-spinner diameter="44"></mat-spinner>
       <span>Cargando publicadores</span>
+    </div>
+    } @else if (loadError) {
+    <div class="state-panel" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <h3>No se pudo cargar la lista</h3>
+      <button mat-stroked-button type="button" (click)="selectCongregation(selectedCongregationId!)">Reintentar</button>
     </div>
     } @else if (publisherList.length === 0) {
     <div class="state-panel">

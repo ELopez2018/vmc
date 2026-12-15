@@ -22,6 +22,14 @@ describe("UsersService: contexto de candidatos", () => {
 
   afterEach(() => http.verify());
 
+  it("asigna la contraseña con el endpoint dedicado y conserva los espacios", () => {
+    service.setUserPassword(25, " clave ").subscribe(response => expect(response.status).toBe(204));
+    const request = http.expectOne(req => req.url.endsWith("/users/25/password"));
+    expect(request.request.method).toBe("PUT");
+    expect(request.request.body).toEqual({ password: " clave " });
+    request.flush(null, { status: 204, statusText: "No Content" });
+  });
+
   it("guarda solo los campos de ficha y envía frequency", () => {
     const publisher = {
       id: 25, fullName: "Persona Ejemplo", firstName: "Persona", lastName: "Ejemplo",

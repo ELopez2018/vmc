@@ -17,7 +17,13 @@
 
 .publisher-header {
   margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
+
+.congregation-select { width: min(100%, 340px); }
 
 .publisher-header__eyebrow {
   display: inline-flex;
@@ -130,6 +136,7 @@
 }
 
 @media (max-width: 900px) {
+  .publisher-header { align-items: stretch; flex-direction: column; }
   .publisher-list-page {
     padding: 22px;
   }

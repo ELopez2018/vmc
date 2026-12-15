@@ -1,4 +1,4 @@
-import { HttpContextToken, HttpErrorResponse, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from "@angular/common/http";
+import { HttpErrorResponse, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable, throwError } from "rxjs";
 import { catchError } from "rxjs/operators";
@@ -6,7 +6,7 @@ import { Servers, Apis } from "../constants/servers";
 import { DataService } from "../services/data/data.service";
 import { SessionExpirationService } from "../services/session/session-expiration.service";
 
-export const HANDLE_PASSWORD_ERRORS = new HttpContextToken<boolean>(() => false);
+import { HANDLE_PASSWORD_ERRORS } from "./password-errors.context";
 
 @Injectable({
   providedIn: "root",

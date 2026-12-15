@@ -1,5 +1,9 @@
-import { Component, inject } from "@angular/core";
-import { Publisher } from "src/app/core/interfaces/reuniones.interface";
+import { Component, DestroyRef, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { EMPTY, Subject, catchError, of, switchMap } from "rxjs";
+import { Congregation, Publisher } from "src/app/core/interfaces/reuniones.interface";
+import { CongregationsService } from "src/app/core/services/congregations/congregations.service";
+import { NotificationService } from "src/app/core/services/nofitications/notification.service";
 import { DataService } from "src/app/core/services/data/data.service";
 import { LoaderService } from "src/app/core/services/loader/loader.service";
 import { UsersService } from "src/app/core/services/users/users.service";
@@ -20,6 +24,15 @@ export class PublisherListComponent {
   showSpinner = true;
   publisherList: Publisher[] = [];
   searchTerm = "";
+  isAdmin = false;
+  loadError = false;
+  congregations: Congregation[] = [];
+  selectedCongregationId: number | null = null;
+  private sessionCongregationId: number | null = null;
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly congregationService = inject(CongregationsService);
+  private readonly notify = inject(NotificationService);
+  private readonly loadCongregation = new Subject<number | null>();
   userService = inject(UsersService);
   constructor(
     private dataService: DataService,
@@ -29,14 +42,56 @@ export class PublisherListComponent {
     this.subscrp();
   }
   subscrp() {
-    this.dataService.getPubliherList$().subscribe((data) => {
-      if (data) {
+    this.loadCongregation.pipe(
+      switchMap(id => id === null ? EMPTY : this.userService.getUsersByCongregation(id).pipe(
+        catchError(() => {
+          this.loadError = true;
+          this.notify.error("No se pudieron cargar los publicadores de la congregación.", "Error");
+          return of([] as Publisher[]);
+        }),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(data => { this.publisherList = data; this.showSpinner = false; });
+    this.dataService.getPubliherList$().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
+      if (!this.isAdmin && data) {
         this.publisherList = data;
       }
     });
-    this.loaderService.getLoaderSearchPublisher$().subscribe((data) => {
-      this.showSpinner = data;
+    this.loaderService.getLoaderSearchPublisher$().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
+      if (!this.isAdmin) this.showSpinner = data;
     });
+    this.dataService.getCongregation$().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(congregation => {
+      this.sessionCongregationId = congregation?.id || null;
+      if (this.isAdmin && !this.selectedCongregationId && this.sessionCongregationId) {
+        this.selectCongregation(this.sessionCongregationId);
+      }
+    });
+    this.dataService.getIsAdmin().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(isAdmin => {
+      if (this.isAdmin === isAdmin) return;
+      this.isAdmin = isAdmin;
+      if (isAdmin) {
+        this.congregationService.getAllCongregations().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: congregations => this.congregations = congregations,
+          error: () => this.notify.error("No se pudieron cargar las congregaciones.", "Error"),
+        });
+        if (this.sessionCongregationId) this.selectCongregation(this.sessionCongregationId);
+        else this.showSpinner = false;
+      } else {
+        this.loadCongregation.next(null);
+        this.loadError = false;
+        this.selectedCongregationId = null;
+        this.dataService.getPublishersFromDB();
+      }
+    });
+  }
+
+  selectCongregation(id: number): void {
+    if (!this.isAdmin || !id) return;
+    this.selectedCongregationId = id;
+    this.loadError = false;
+    this.publisherList = [];
+    this.showSpinner = true;
+    this.loadCongregation.next(id);
   }
   get filteredPublisherList(): Publisher[] {
     const normalizedSearch = this.normalizeText(this.searchTerm);
@@ -75,7 +130,8 @@ export class PublisherListComponent {
           return;
         }
 
-        this.publisherList = this.publisherList.map((publisher) => (publisher.id === savedPublisher.id ? savedPublisher : publisher));
+        if (this.isAdmin && this.selectedCongregationId) this.selectCongregation(this.selectedCongregationId);
+        else this.publisherList = this.publisherList.map((publisher) => (publisher.id === savedPublisher.id ? savedPublisher : publisher));
       });
   }
 
@@ -93,6 +149,7 @@ export class PublisherListComponent {
         this.userService.delete(publisherSelected).subscribe({
           next: () => {
           this.dataService.getPublishersFromDB();
+          if (this.isAdmin && this.selectedCongregationId) this.selectCongregation(this.selectedCongregationId);
           Swal.fire({
             title: "Borrado",
             text: "Registro borrado correctamente.",

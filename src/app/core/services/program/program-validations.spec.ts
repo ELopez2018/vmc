@@ -175,16 +175,27 @@ describe("Migración de validaciones del programa", () => {
       }],
     } as ProgramPdf;
     fixture.componentInstance.roomA = true;
+    fixture.componentInstance.hasAuxiliaryRoom = true;
     fixture.detectChanges();
     const nextFixture = TestBed.createComponent(ProgramWeekComponent);
     nextFixture.componentInstance.semana = { ...fixture.componentInstance.semana, id: 101 };
     nextFixture.componentInstance.roomA = true;
+    nextFixture.componentInstance.hasAuxiliaryRoom = true;
     nextFixture.detectChanges();
     const spans = () => Array.from(fixture.nativeElement.querySelectorAll("span[style], div[style]")) as HTMLElement[];
     const participantSpans = () => spans().filter((span) => span.textContent?.includes("Participante 11") && span.style.color);
     expect(participantSpans().length).toBeGreaterThanOrEqual(8);
     expect(participantSpans().every((span) => span.style.color === "rgb(255, 0, 0)")).toBeTrue();
     expect(fixture.componentInstance.getPublisherAlertText(publisher)).toBe("Aviso de la persona 11");
+    fixture.componentInstance.hasAuxiliaryRoom = false;
+    fixture.detectChanges();
+    expect(participantSpans().length).toBe(6);
+    const auxiliaryColumn = fixture.nativeElement.querySelector('.program-assignment-row--teachers .auxiliary-column') as HTMLElement;
+    expect(auxiliaryColumn).toBeTruthy();
+    expect(auxiliaryColumn.querySelector('.text-publisher')).toBeNull();
+    fixture.componentInstance.hasAuxiliaryRoom = true;
+    fixture.detectChanges();
+    expect(auxiliaryColumn.querySelectorAll('.text-publisher').length).toBe(2);
 
     store.applyValidations([
       { programId: 100, week: "2026-10-05", persons: [person(11, "INFO")] },

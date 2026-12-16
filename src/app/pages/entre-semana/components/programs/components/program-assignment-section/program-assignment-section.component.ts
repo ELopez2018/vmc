@@ -31,6 +31,7 @@ export class ProgramAssignmentSectionComponent implements OnInit, OnDestroy {
   @Input() public room = MeetingRoom.MAIN;
   @Input() public readOnly = false;
   @Input() public singleRoom = false;
+  @Input() public hasAuxiliaryRoom = false;
   @Input() public collapseSourcesByDefault = false;
   @Input() public isAdmin = false;
   @Input() public porAsignar = "por asignar";

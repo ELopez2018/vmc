@@ -93,3 +93,22 @@ td.mat-cell {
 	margin-top: 32px;
 	font-size: 1.1rem;
 }
+
+.create-form { padding: 20px; margin-bottom: 24px; background: white; border-radius: 12px; }
+.create-form__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.create-form__actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+.refresh-status { display: block; color: #475569; }
+.congregations-table-container { max-width: 1400px; overflow-x: auto; }
+.room-row, .room-form { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.room-row { padding: 6px 0; }
+
+/* Colores coherentes para acciones, conservando el estado deshabilitado. */
+button[mat-icon-button]:not(:disabled) mat-icon { color: #2563eb; }
+button[mat-icon-button][type="submit"]:not(:disabled) mat-icon { color: #15803d; }
+button[mat-icon-button][color="warn"]:not(:disabled) mat-icon { color: #dc2626; }
+button[mat-icon-button][matTooltip^="Cancelar"]:not(:disabled) mat-icon,
+button[mat-icon-button][matTooltip="Cerrar salas"]:not(:disabled) mat-icon { color: #64748b; }
+button[mat-icon-button][matTooltip="Crear sala B"]:not(:disabled) mat-icon { color: #7c3aed; }
+button[mat-icon-button][matTooltip="Administrar salas"]:not(:disabled) mat-icon { color: #0e7490; }
+button[mat-icon-button][matTooltip="Recalcular horarios"]:not(:disabled) mat-icon { color: #b45309; }
+button[mat-icon-button]:disabled mat-icon { color: #a0a8b4; }

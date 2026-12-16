@@ -50,6 +50,7 @@ export class ProgramsComponent implements OnInit, OnChanges {
   @Input() public collapseSourcesByDefault = false;
   porAsignar = "por asignar";
   isAdmin = false;
+  hasAuxiliaryRoom = false;
   public congregation: Congregation = CongregationMock;
   public assignmentType: string = "";
   public superintendente!: Publisher;
@@ -72,6 +73,9 @@ export class ProgramsComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.dataService.getRooms$().subscribe((rooms) => {
+      this.hasAuxiliaryRoom = rooms.some((room) => room.room?.trim().toUpperCase() === MeetingRoom.AUXILIARY);
+    });
     this.dataService.getPublisher().subscribe((data) => {
       this.superintendente = data;
       this.isAdmin = data.email === ADMIN_EMAIL;

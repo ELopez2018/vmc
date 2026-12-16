@@ -8,6 +8,7 @@
     "src/app/core/services/users/users.service.spec.ts",
     "src/app/pages/entre-semana/manager/programs/wol-import.spec.ts",
     "src/app/pages/congregations/congregations-list/congregations-list.component.spec.ts",
+    "src/app/shared/midweek-schedule.spec.ts",
     "src/app/core/services/program/program-validations.spec.ts",
     "src/app/shared/components/assignment-source/*.spec.ts",
     "src/**/*.d.ts"

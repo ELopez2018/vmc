@@ -159,8 +159,8 @@
       }
     </div>
 
-    <div class="col-md-3 mb-3 mb-md-0 program-assignment-detail" *ngIf="!singleRoom">
-      @if (item.assignment.number == 3) {
+    <div class="col-md-3 mb-3 mb-md-0 program-assignment-detail auxiliary-column" *ngIf="!singleRoom">
+      @if (item.assignment.number == 3 && hasAuxiliaryRoom) {
       <div class="d-md-none text-title-custom">Sala auxiliar</div>
       <span class="hover text-publisher" [ngStyle]="getPublisherAlertStyle(item.responsibleB)"
         (click)="onWeeklyProgramChange(item, weeklyProgramChangeType.RESPONSIBLE_B)"
@@ -246,7 +246,8 @@
       }
     </div>
 
-    <div class="col-md-3 pe-0 mb-3 mb-md-0 program-assignment-detail" *ngIf="!singleRoom">
+    <div class="col-md-3 pe-0 mb-3 mb-md-0 program-assignment-detail auxiliary-column" *ngIf="!singleRoom">
+      @if (hasAuxiliaryRoom) {
       <div class="d-md-none text-title-custom">Sala auxiliar</div>
       <span class="hover text-publisher" [ngStyle]="getPublisherAlertStyle(item.responsibleB)"
         (click)="onWeeklyProgramChange(item, weeklyProgramChangeType.RESPONSIBLE_B)"
@@ -261,6 +262,7 @@
         tooltipClass="tooltip-publisher-alert">
         {{ item?.assistantB ? "/" + item.assistantB.fullName : "/" + porAsignar }}
       </span>
+      }
       }
     </div>
 

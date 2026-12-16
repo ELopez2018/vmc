@@ -1,11 +1,67 @@
 <div class="congregations-table-container">
   <div class="table-header">
     <h2 class="table-title">Congregaciones</h2>
-    <button mat-fab color="primary" class="add-btn icon-stack" (click)="onAdd()" title="Agregar Congregación">
+    <button mat-fab color="primary" class="add-btn icon-stack" type="button" (click)="onAdd()" matTooltip="Agregar congregación" aria-label="Agregar congregación">
       <mat-icon class="icon-base">holiday_village</mat-icon>
       <mat-icon class="icon-plus">add_circle</mat-icon>
     </button>
   </div>
+  @if (showCreate) {
+  <form class="create-form" [formGroup]="form" (ngSubmit)="create()">
+    <h3>Nueva congregación</h3>
+    <div class="create-form__fields">
+      <mat-form-field appearance="outline"><mat-label>Nombre</mat-label><input matInput formControlName="name"><mat-error>Indica el nombre.</mat-error></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Número</mat-label><input matInput formControlName="number"><mat-error>Indica el número.</mat-error></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Día de reunión</mat-label><mat-select formControlName="day">@for (day of days; track $index) { <mat-option [value]="$index">{{ day }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Hora</mat-label><input matInput type="time" formControlName="hour"><mat-error>Indica una hora válida.</mat-error></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Día de fin de semana</mat-label><mat-select formControlName="weekendDay"><mat-option [value]="null">Sin definir</mat-option>@for (day of days; track $index) { <mat-option [value]="$index === 0 ? 7 : $index">{{ day }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Hora de fin de semana</mat-label><input matInput type="time" formControlName="weekendTime"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Color de publicadores</mat-label><input matInput formControlName="fontColorPublisher" placeholder="#123456"></mat-form-field>
+    </div>
+    <mat-slide-toggle formControlName="acctive">Generación automática activa</mat-slide-toggle>
+    <div class="create-form__actions"><button mat-icon-button type="button" (click)="onAdd()" [disabled]="creating" matTooltip="Cancelar" aria-label="Cancelar creación"><mat-icon>close</mat-icon></button><button mat-icon-button color="primary" type="submit" [disabled]="creating" matTooltip="Crear congregación" aria-label="Crear congregación"><mat-icon>save</mat-icon></button></div>
+  </form>
+  }
+  @if (editing; as congregation) {
+  <form class="create-form" [formGroup]="editForm" (ngSubmit)="saveEdit()">
+    <h3>Editar {{ congregation.name }}</h3>
+    <div class="create-form__fields">
+      <mat-form-field appearance="outline"><mat-label>Nombre</mat-label><input matInput formControlName="name"><mat-error>Indica el nombre.</mat-error></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Número</mat-label><input matInput formControlName="number"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Día entre semana</mat-label><mat-select formControlName="day"><mat-option [value]="null">Sin definir</mat-option>@for (day of days; track $index) { <mat-option [value]="$index">{{ day }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Hora entre semana</mat-label><input matInput type="time" formControlName="hour"><mat-error>Hora inválida.</mat-error></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Nuevo día entre semana</mat-label><mat-select formControlName="midweekDayNext"><mat-option [value]="null">Sin cambio</mat-option>@for (day of days; track $index) { <mat-option [value]="$index">{{ day }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Nueva hora entre semana</mat-label><input matInput type="time" formControlName="midweekTimeNext"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Cambio entre semana vigente desde</mat-label><input matInput type="date" formControlName="midweekChangeFrom"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Día de fin de semana</mat-label><mat-select formControlName="weekendDay"><mat-option [value]="null">Sin definir</mat-option>@for (day of days; track $index) { <mat-option [value]="$index === 0 ? 7 : $index">{{ day }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Hora de fin de semana</mat-label><input matInput type="time" formControlName="weekendTime"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Nuevo día de fin de semana</mat-label><mat-select formControlName="weekendDayNext"><mat-option [value]="null">Sin cambio</mat-option>@for (day of days; track $index) { <mat-option [value]="$index === 0 ? 7 : $index">{{ day }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Nueva hora de fin de semana</mat-label><input matInput type="time" formControlName="weekendTimeNext"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Cambio vigente desde</mat-label><input matInput type="date" formControlName="weekendChangeFrom"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Color de publicadores</mat-label><input matInput formControlName="fontColorPublisher"></mat-form-field>
+    </div>
+    <mat-slide-toggle formControlName="acctive">Generación automática activa</mat-slide-toggle>
+    <div class="create-form__actions"><button mat-icon-button type="button" (click)="editing = null" matTooltip="Cancelar edición" aria-label="Cancelar edición"><mat-icon>close</mat-icon></button><button mat-icon-button color="primary" type="submit" [disabled]="savingIds.has(congregation.id)" matTooltip="Guardar cambios" aria-label="Guardar cambios"><mat-icon>save</mat-icon></button></div>
+    <p>Recalcular sobrescribe los horarios existentes desde la semana indicada, incluidos los ajustados manualmente.</p>
+    <mat-form-field appearance="outline"><mat-label>Recalcular desde</mat-label><input matInput type="date" [formControl]="recalculateDate"></mat-form-field>
+    <button mat-icon-button type="button" (click)="recalculate(congregation)" [disabled]="operationIds.has(congregation.id)" matTooltip="Recalcular horarios" aria-label="Recalcular horarios"><mat-icon>update</mat-icon></button>
+  </form>
+  }
+  @if (editingRooms; as congregation) {
+  <section class="create-form">
+    <h3>Salas de {{ congregation.name }}</h3>
+    <p>Editar o eliminar una sala no modifica las asignaciones existentes.</p>
+    @for (room of roomList; track room.id) {
+      <div class="room-row"><span>Sala {{ room.room }}</span><button mat-icon-button type="button" (click)="editRoom(room)" matTooltip="Editar sala" [attr.aria-label]="'Editar sala ' + room.room"><mat-icon>edit</mat-icon></button><button mat-icon-button color="warn" type="button" [disabled]="roomSaving" (click)="deleteRoom(room)" matTooltip="Eliminar sala" [attr.aria-label]="'Eliminar sala ' + room.room"><mat-icon>delete</mat-icon></button></div>
+    } @empty { <p>No hay salas registradas.</p> }
+    <form [formGroup]="roomForm" (ngSubmit)="saveRoom()" class="room-form">
+      <mat-form-field appearance="outline"><mat-label>Código de sala</mat-label><input matInput formControlName="code" maxlength="3"><mat-error>Usa un carácter.</mat-error></mat-form-field>
+      <button mat-icon-button color="primary" type="submit" [disabled]="roomSaving" [matTooltip]="roomId ? 'Guardar sala' : 'Agregar sala'" [attr.aria-label]="roomId ? 'Guardar sala' : 'Agregar sala'"><mat-icon>{{ roomId ? 'save' : 'add' }}</mat-icon></button>
+      @if (roomId) { <button mat-icon-button type="button" (click)="roomId = null; roomForm.reset()" matTooltip="Cancelar edición" aria-label="Cancelar edición de sala"><mat-icon>close</mat-icon></button> }
+    </form>
+    <button mat-icon-button type="button" (click)="editingRooms = null" matTooltip="Cerrar salas" aria-label="Cerrar salas"><mat-icon>close</mat-icon></button>
+  </section>
+  }
   <table mat-table [dataSource]="dataSource" class="congregations-table mat-elevation-z2">
     <!-- Nombre -->
     <ng-container matColumnDef="name">
@@ -20,12 +76,12 @@
     <!-- Día -->
     <ng-container matColumnDef="day">
       <th mat-header-cell *matHeaderCellDef>Día</th>
-      <td mat-cell *matCellDef="let c">{{ parseDay(c.day) }}</td>
+      <td mat-cell *matCellDef="let c">{{ parseDay(c.day) }} @if (c.midweekDayNext != null && c.midweekChangeFrom) { <small> · Desde {{ c.midweekChangeFrom }}: {{ parseDay(c.midweekDayNext) }}</small> }</td>
     </ng-container>
     <!-- Hora -->
     <ng-container matColumnDef="hour">
       <th mat-header-cell *matHeaderCellDef>Hora</th>
-      <td mat-cell *matCellDef="let c">{{ c.hour }}</td>
+      <td mat-cell *matCellDef="let c">{{ c.hour }} @if (c.midweekTimeNext && c.midweekChangeFrom) { <small> · Desde {{ c.midweekChangeFrom }}: {{ c.midweekTimeNext }}</small> }</td>
     </ng-container>
     <ng-container matColumnDef="acctive">
       <th mat-header-cell *matHeaderCellDef>Generación automática</th>
@@ -48,8 +104,11 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>Acciones</th>
       <td mat-cell *matCellDef="let c">
-        <mat-icon class="action-icon" style="color: #2563eb; cursor: pointer" (click)="onEdit(c)" title="Editar">edit</mat-icon>
-        <mat-icon class="action-icon ml-2" style="color: #ef4444; cursor: pointer; margin-left: 14px;" (click)="onDelete(c)" title="Eliminar">delete</mat-icon>
+        <button mat-icon-button type="button" [disabled]="operationIds.has(c.id)" (click)="runProgramOperation(c, false)" matTooltip="Generar semanas pendientes" [attr.aria-label]="'Generar semanas pendientes para ' + c.name"><mat-icon>event_repeat</mat-icon></button>
+        <button mat-icon-button type="button" [disabled]="operationIds.has(c.id)" (click)="runProgramOperation(c, true)" matTooltip="Crear sala B" [attr.aria-label]="'Crear sala B de ' + c.name"><mat-icon>meeting_room</mat-icon></button>
+        @if (refreshedCounts[c.id]; as counts) { <small class="refresh-status">{{ counts.programs }} programas · {{ counts.rooms }} salas consultadas</small> }
+        <button mat-icon-button type="button" (click)="onEdit(c)" matTooltip="Editar congregación" [attr.aria-label]="'Editar ' + c.name"><mat-icon>edit</mat-icon></button>
+        <button mat-icon-button type="button" (click)="openRooms(c)" matTooltip="Administrar salas" [attr.aria-label]="'Administrar salas de ' + c.name"><mat-icon>door_front</mat-icon></button>
       </td>
     </ng-container>
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

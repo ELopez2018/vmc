@@ -56,6 +56,7 @@ export class EntreSemanaComponent implements OnInit {
   public semanasSalaAuxiliarVista: ProgramPdf[] = [];
   public hasStoredDateFilter = false;
   public selectedRoomTab = 0;
+  public hasAuxiliaryRoom = false;
   loaderService = inject(LoaderService);
   constructor(
     private meetingsService: MeetingsService,
@@ -82,6 +83,17 @@ export class EntreSemanaComponent implements OnInit {
     });
   }
   ngOnInit(): void {
+    this.dataService.getRooms$().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(rooms => {
+      this.hasAuxiliaryRoom = rooms.some(room => room.room?.trim().toUpperCase() === MeetingRoom.AUXILIARY);
+      if (!this.hasAuxiliaryRoom && this.selectedRoomTab === 2) this.selectedRoomTab = 0;
+    });
+    this.dataService.getProgramsRefresh$().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
+      if (id !== this.congregation?.id) return;
+      this.cancelInitialProgramLoad$.next();
+      this.searchRequestId++;
+      this.loadedCongregationId = null;
+      this.initializeProgramsForCongregation();
+    });
     this.initialized = true;
     this.initializeProgramsForCongregation();
   }

@@ -218,8 +218,15 @@ export interface Congregation {
   hour: string;
   day: number;
   acctive?: boolean;
-  assistantAdviser?: Publisher | undefined | null;
-  fontColorPublisher?: string;
+  fontColorPublisher?: string | null;
+  weekendDay?: number | null;
+  weekendTime?: string | null;
+  midweekDayNext?: number | null;
+  midweekTimeNext?: string | null;
+  midweekChangeFrom?: string | null;
+  weekendDayNext?: number | null;
+  weekendTimeNext?: string | null;
+  weekendChangeFrom?: string | null;
   deletedAt?: BackendDateTime | null;
 }
 export interface Meeting {
@@ -242,7 +249,6 @@ export interface Meeting {
 export interface Room {
   id: number;
   room: string;
-  adviser: Publisher;
   congregation: Congregation;
 }
 export interface SendNotidicationReques {

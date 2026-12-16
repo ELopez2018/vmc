@@ -3,6 +3,7 @@ import { Utils } from "src/app/shared/Utils";
 import { ProgramPdf, WeeklyProgramPdF } from "../../interfaces/print-pdf.interface";
 import { isAssemblyEvent, isSpecialEventWeek, needsOverseerTalkTitle } from "../../utils/program-event.util";
 import { DataService } from "../data/data.service";
+import { Congregation } from "../../interfaces/reuniones.interface";
 declare const pdfMake: any;
 
 @Injectable({
@@ -23,7 +24,11 @@ export class PrintPdfService {
 
   private sizeContenLife = [16, 258, 0, 126, "*"];
   private dayMeet: any = null;
+  private congregationSchedule?: Congregation;
   constructor(private dataService: DataService) {
+    this.dataService.getCongregation$().subscribe((data) => {
+      this.congregationSchedule = data;
+    });
     this.dataService.getPublisher().subscribe((data) => {
       if (data) {
         this.colorFontPublisher = data.congregation.fontColorPublisher ?? "";
@@ -69,7 +74,7 @@ export class PrintPdfService {
         [
           {
             text:
-              Utils.showDayOfMeeting(week.meeting.week, this.dayMeet, true, week.event) +
+              Utils.showDayOfMeeting(week.meeting.week, Utils.midweekDayForWeek(week.meeting.week, this.congregationSchedule, week.congregation?.day ?? this.dayMeet), true, week.event) +
               " | " +
               (week.meeting.weeklyBibleReading ? week.meeting.weeklyBibleReading : "LECTURA SEMANAL DE LA BIBLIA"),
             style: "sub_title",
@@ -119,7 +124,7 @@ export class PrintPdfService {
         [
           {
             text:
-              Utils.showDayOfMeeting(week.meeting.week, this.dayMeet, true, week.event) +
+              Utils.showDayOfMeeting(week.meeting.week, Utils.midweekDayForWeek(week.meeting.week, this.congregationSchedule, week.congregation?.day ?? this.dayMeet), true, week.event) +
               " | " +
               (week.meeting.weeklyBibleReading ? week.meeting.weeklyBibleReading : "LECTURA SEMANAL DE LA BIBLIA"),
             style: "sub_title",
@@ -670,7 +675,7 @@ export class PrintPdfService {
           body: [
             [
               {
-                text: Utils.showDayOfMeeting(week.meeting.week, this.dayMeet, true, week.event) + " | ",
+                text: Utils.showDayOfMeeting(week.meeting.week, Utils.midweekDayForWeek(week.meeting.week, this.congregationSchedule, week.congregation?.day ?? this.dayMeet), true, week.event) + " | ",
                 style: "sub_title",
                 border: [false, false, false, false],
               },

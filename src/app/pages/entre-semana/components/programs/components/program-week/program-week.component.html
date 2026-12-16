@@ -161,13 +161,13 @@
 
     <vmc-program-assignment-section [week]="semana" [sectionMeeting]="treasuresSection" title="TESOROS DE LA BIBLIA"
       [class.room-view]="readOnly"
-      legendClass="program__title-tesoros" [room]="room" [isAdmin]="isAdmin && !readOnly" [readOnly]="readOnly" [singleRoom]="readOnly" [collapseSourcesByDefault]="sourcesInitiallyCollapsed" [porAsignar]="porAsignar"
+      legendClass="program__title-tesoros" [room]="room" [isAdmin]="isAdmin && !readOnly" [readOnly]="readOnly" [singleRoom]="readOnly" [hasAuxiliaryRoom]="hasAuxiliaryRoom" [collapseSourcesByDefault]="sourcesInitiallyCollapsed" [porAsignar]="porAsignar"
       (addAssignment)="onAddAssignment($event)"
       (weeklyProgramChange)="onWeeklyProgramChange($event)"></vmc-program-assignment-section>
 
     <vmc-program-assignment-section [week]="semana" [sectionMeeting]="teachersSection" title="SEAMOS MEJORES MAESTROS"
       [class.room-view]="readOnly"
-      legendClass="program__title-maestros" [room]="room" [isAdmin]="isAdmin && !readOnly" [readOnly]="readOnly" [singleRoom]="readOnly" [collapseSourcesByDefault]="sourcesInitiallyCollapsed" [porAsignar]="porAsignar"
+      legendClass="program__title-maestros" [room]="room" [isAdmin]="isAdmin && !readOnly" [readOnly]="readOnly" [singleRoom]="readOnly" [hasAuxiliaryRoom]="hasAuxiliaryRoom" [collapseSourcesByDefault]="sourcesInitiallyCollapsed" [porAsignar]="porAsignar"
       (addAssignment)="onAddAssignment($event)"
       (weeklyProgramChange)="onWeeklyProgramChange($event)"></vmc-program-assignment-section>
 

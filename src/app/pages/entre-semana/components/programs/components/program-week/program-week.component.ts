@@ -2,7 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Input, OnInit, Output, inject } from "@angular/core";
 import { NgbTooltipModule } from "@ng-bootstrap/ng-bootstrap";
 import { ProgramPdf, WeeklyProgramPdF } from "src/app/core/interfaces/print-pdf.interface";
-import { Publisher } from "src/app/core/interfaces/reuniones.interface";
+import { Congregation, Publisher } from "src/app/core/interfaces/reuniones.interface";
 import { ProgramValidationsService } from "src/app/core/services/program/program-validations.service";
 import { SharedModule } from "src/app/shared/shared.module";
 import { Utils } from "src/app/shared/Utils";
@@ -29,10 +29,12 @@ export class ProgramWeekComponent implements OnInit {
   @Input() public roomA = false;
   @Input() public room = MeetingRoom.MAIN;
   @Input() public readOnly = false;
+  @Input() public hasAuxiliaryRoom = false;
   @Input() public collapseSourcesByDefault = false;
   @Input() public isAdmin = false;
   @Input() public porAsignar = "por asignar";
   @Input() public meetingDay = 1;
+  @Input() public congregationSchedule?: Congregation;
 
   @Output() public print = new EventEmitter<{ program: ProgramPdf; orientation: "normal" | "landscape" }>();
   @Output() public printAssignments = new EventEmitter<ProgramPdf>();
@@ -63,7 +65,7 @@ export class ProgramWeekComponent implements OnInit {
   }
 
   public showDayOfMeeting(fechaSemana: any): string {
-    return Utils.showDayOfMeeting(fechaSemana, this.meetingDay, false, this.semana?.event);
+    return Utils.showDayOfMeeting(fechaSemana, Utils.midweekDayForWeek(fechaSemana, this.congregationSchedule, this.semana?.congregation?.day ?? this.meetingDay), false, this.semana?.event);
   }
 
   public get isAssemblyWeek(): boolean {

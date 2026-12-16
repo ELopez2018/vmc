@@ -25,6 +25,19 @@ describe('MeetingsService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('solicita las semanas pendientes y completa la sala B de la congregación indicada', () => {
+    service.generatePendingPrograms(123).subscribe(result => expect(result.message).toBe('Listo'));
+    const generate = httpTesting.expectOne(req => req.url.endsWith('/meetings/program-all-weeks'));
+    expect(generate.request.method).toBe('POST');
+    expect(generate.request.body).toEqual({ congregationId: 123 });
+    generate.flush({ message: 'Listo' });
+    service.completeAuxiliaryRoom(123).subscribe(result => expect(result.message).toBe('Completada'));
+    const room = httpTesting.expectOne(req => req.url.endsWith('/meetings/program-auxiliary-room'));
+    expect(room.request.method).toBe('POST');
+    expect(room.request.body).toEqual({ congregationId: 123 });
+    room.flush({ message: 'Completada' });
+  });
+
   it('imports a WOL URL as JSON and reads source and message without a second POST', () => {
     const url = 'https://wol.jw.org/es/wol/d/r4/lp-s/202026409';
     const response = { source: '1. Parte | 10\n', message: 'Se crearon los programas de las congregaciones Central' };

@@ -3,6 +3,7 @@ import { Utils } from "src/app/shared/Utils";
 import { ProgramPdf, WeeklyProgramPdF } from "../../interfaces/print-pdf.interface";
 import { isAssemblyEvent, isSpecialEventWeek, needsOverseerTalkTitle } from "../../utils/program-event.util";
 import { DataService } from "../data/data.service";
+import { Congregation } from "../../interfaces/reuniones.interface";
 
 declare const pdfMake: any;
 
@@ -22,7 +23,11 @@ export class PrintPdfOnePageService {
   private sizeContenLife = [20, 300, 5, 20, "*"];
   private sizeContenLifeEB = [20, 235, 85, 5, "*"];
   private dayMeet: any = null;
+  private congregationSchedule?: Congregation;
   constructor(private dataService: DataService) {
+    this.dataService.getCongregation$().subscribe((data) => {
+      this.congregationSchedule = data;
+    });
     this.dataService.getPublisher().subscribe((data) => {
       if (data) {
         this.colorFontPublisher = data.congregation.fontColorPublisher ?? "";
@@ -106,7 +111,7 @@ export class PrintPdfOnePageService {
           body: [
             [
               {
-                text: Utils.showDayOfMeeting(week.meeting.week, this.dayMeet, false, week.event) + " |",
+                text: Utils.showDayOfMeeting(week.meeting.week, Utils.midweekDayForWeek(week.meeting.week, this.congregationSchedule, week.congregation?.day ?? this.dayMeet), false, week.event) + " |",
                 style: "sub_title",
                 border: [false, false, false, false],
               },
@@ -691,7 +696,7 @@ export class PrintPdfOnePageService {
               body: [
                 [
                   {
-                    text: Utils.showDayOfMeeting(week.meeting.week, this.dayMeet, false, week.event) + " |",
+                    text: Utils.showDayOfMeeting(week.meeting.week, Utils.midweekDayForWeek(week.meeting.week, this.congregationSchedule, week.congregation?.day ?? this.dayMeet), false, week.event) + " |",
                     style: "sub_title",
                     border: [false, false, false, false],
                   },

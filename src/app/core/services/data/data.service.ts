@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { BehaviorSubject, filter, Observable } from "rxjs";
+import { BehaviorSubject, filter, Observable, Subject } from "rxjs";
 import { Meeting, Program, Publisher, Congregation, Room, WeeklyProgram } from "../../interfaces/reuniones.interface";
 import { MeetingPart } from "../../interfaces/meeting-parts.interface";
 import { UsersService } from "../users/users.service";
@@ -35,6 +35,7 @@ export class DataService {
   private publisher$: BehaviorSubject<Publisher | null> = new BehaviorSubject<Publisher | null>(null);
   private designations$: BehaviorSubject<Generic[]> = new BehaviorSubject<Generic[]>([]);
   private rooms$: BehaviorSubject<Room[]> = new BehaviorSubject<Room[]>([]);
+  private readonly programsRefresh$ = new Subject<number>();
   private meetingParts$: BehaviorSubject<MeetingPart[]> = new BehaviorSubject<MeetingPart[]>([]);
   public meetingParts: MeetingPart[] = [];
   private meetingPartsLoaded = false;
@@ -47,6 +48,7 @@ export class DataService {
     private configsService: ConfigsService,
     private roomsService: RoomsService,
     private meetingPartsService: MeetingPartsService,
+    private congregationsService: CongregationsService,
   ) {
     this.jwtUtils = new JwtHelperService();
   }
@@ -163,7 +165,11 @@ export class DataService {
     }
 
     this.congregation = congregation;
-    this.roomsService.getAllRoomsByCongregation(this.congregation.id).subscribe((data) => this.rooms$.next(data));
+    this.rooms$.next([]);
+    this.roomsService.getAllRoomsByCongregation(congregation.id).subscribe({
+      next: (data) => { if (this.congregation?.id === congregation.id) this.rooms$.next(data); },
+      error: () => { if (this.congregation?.id === congregation.id) this.rooms$.next([]); },
+    });
     this.congregation$.next(congregation);
   }
 
@@ -213,6 +219,17 @@ export class DataService {
       this.readStorageObject<Congregation>(this.congregationCookieKey) ??
       this.readCookieObject<Congregation>(this.congregationCookieKey);
     this.setCongregation(congregation ?? <Congregation>{});
+    if (this.hasValidCongregation(congregation)) {
+      this.congregationsService.getById(congregation.id).subscribe({
+        next: current => {
+          if (this.congregation?.id !== congregation.id || !this.hasValidToken()) return;
+          localStorage.setItem(this.congregationCookieKey, JSON.stringify(current));
+          this.setCongregation(current);
+          this.refreshPrograms(current.id);
+        },
+        error: () => undefined,
+      });
+    }
 
     this.loadMeetingParts();
 
@@ -266,6 +283,7 @@ export class DataService {
     this.cookieService.delete(this.congregationCookieKey);
     this.cookieService.delete(this.congregationCookieKey, "/");
     this.publisher$.next(null);
+    this.congregation = <Congregation>{};
     this.congregation$.next(<Congregation>{});
     this.isAdmin$.next(false);
     this.publisherList.next([]);
@@ -313,6 +331,12 @@ export class DataService {
   }
   public getRooms$(): Observable<Room[]> {
     return this.rooms$.asObservable();
+  }
+  public refreshPrograms(congregationId: number): void {
+    this.programsRefresh$.next(congregationId);
+  }
+  public getProgramsRefresh$(): Observable<number> {
+    return this.programsRefresh$.asObservable();
   }
   public setMeetingsPDF(meetings: ProgramPdf[]) {
     this.meetingsPDF$.next(meetings);

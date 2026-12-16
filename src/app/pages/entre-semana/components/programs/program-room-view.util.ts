@@ -30,7 +30,6 @@ function belongsToRoomView(item: WeeklyProgram, room: MeetingRoom): boolean {
   if (item.room?.toUpperCase() !== room) return false;
   if (room !== MeetingRoom.AUXILIARY) return true;
 
-  return item.assignment?.sectionMeeting !== SectionMeeting.NUESTRA_VIDA_CRISTIANA &&
-    !(item.assignment?.sectionMeeting === SectionMeeting.TESOROS_DE_LA_BIBLIA &&
-      (item.assignment.number === 1 || item.assignment.number === 2));
+  return item.assignment?.sectionMeeting === SectionMeeting.SEAMOS_MEJORES_MAESTROS ||
+    (item.assignment?.sectionMeeting === SectionMeeting.TESOROS_DE_LA_BIBLIA && item.assignment.number === 3);
 }

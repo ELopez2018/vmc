@@ -3,6 +3,7 @@ import { ProgramPdf, WeeklyProgramPdF } from "../../interfaces/print-pdf.interfa
 import { Publisher } from "../../interfaces/reuniones.interface";
 import { Utils } from "src/app/shared/Utils";
 import { DataService } from "../data/data.service";
+import { Congregation } from "../../interfaces/reuniones.interface";
 
 declare const pdfMake: any;
 
@@ -26,7 +27,11 @@ export class PrintS89FromProgramService {
   private readonly CARD_W = 260;
   private readonly CARD_PADDING_X = 10;
   private dayMeet: any = null;
+  private congregationSchedule?: Congregation;
   constructor(private dataService: DataService) {
+    this.dataService.getCongregation$().subscribe((data) => {
+      this.congregationSchedule = data;
+    });
     this.dataService.getPublisher().subscribe((data) => {
       if (data) {
         this.dayMeet = data.congregation.day;
@@ -67,7 +72,7 @@ export class PrintS89FromProgramService {
     const out: S89InternalForm[] = [];
 
     programs?.forEach((program) => {
-      const date = this.formatDate(Utils.showDayOfMeeting(program.meeting?.week, this.dayMeet, false, program.event));
+      const date = this.formatDate(Utils.showDayOfMeeting(program.meeting?.week, Utils.midweekDayForWeek(program.meeting?.week, this.congregationSchedule, program.congregation?.day ?? this.dayMeet), false, program.event));
       (program.weeklyPrograms || []).forEach((wp: WeeklyProgramPdF) => {
         if (!this.isS89Candidate(wp)) {
           return;

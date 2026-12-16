@@ -7,6 +7,7 @@ import { DataService } from "../services/data/data.service";
 import { SessionExpirationService } from "../services/session/session-expiration.service";
 
 import { HANDLE_PASSWORD_ERRORS } from "./password-errors.context";
+import { HANDLE_OPERATION_ERRORS } from "./operation-errors.context";
 
 @Injectable({
   providedIn: "root",
@@ -57,7 +58,7 @@ export class InterceptorService implements HttpInterceptor {
     });
 
     return next.handle(REQ_CLONE).pipe(catchError((error) => {
-      if (req.context.get(HANDLE_PASSWORD_ERRORS)) {
+      if (req.context.get(HANDLE_PASSWORD_ERRORS) || req.context.get(HANDLE_OPERATION_ERRORS)) {
         if (error.status === 401) this.sessionExpirationService.notifyExpiredSession();
         return throwError(() => error);
       }

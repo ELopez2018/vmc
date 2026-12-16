@@ -1,7 +1,8 @@
 import { Injectable } from "@angular/core";
 import { EMPTY, expand, forkJoin, map, Observable, reduce, tap } from "rxjs";
 import { Servers } from "../../constants/servers";
-import { HttpClient, HttpParams } from "@angular/common/http";
+import { HttpClient, HttpContext, HttpParams } from "@angular/common/http";
+import { HANDLE_OPERATION_ERRORS } from "../../interceptor/operation-errors.context";
 import {
   BackendTime,
   AssignmentIdentityMetadata,
@@ -150,6 +151,18 @@ export class MeetingsService {
 
   importWeekFromWol(url: string): Observable<WolWeekImportResponse> {
     return this.httpClient.post<WolWeekImportResponse>(`${this.server}/meetings/get-data-from-jw-by-week`, { url });
+  }
+
+  generatePendingPrograms(congregationId: number): Observable<{ message: string }> {
+    return this.httpClient.post<{ message: string }>(`${this.server}/meetings/program-all-weeks`, { congregationId }, { context: new HttpContext().set(HANDLE_OPERATION_ERRORS, true) });
+  }
+
+  completeAuxiliaryRoom(congregationId: number): Observable<{ message: string }> {
+    return this.httpClient.post<{ message: string }>(`${this.server}/meetings/program-auxiliary-room`, { congregationId }, { context: new HttpContext().set(HANDLE_OPERATION_ERRORS, true) });
+  }
+
+  getAllProgramsForCongregation(congregationId: number): Observable<Program[]> {
+    return this.httpClient.get<Program[]>(`${this.server}/meetings/program-all-weeks/${congregationId}`);
   }
   saveOrUpdateWeeklyProgram(weeklyProgram: WeeklyProgram) {
     const url = `${this.server}/meetings/weekly-program`;
